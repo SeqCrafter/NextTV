@@ -26,7 +26,6 @@
 
 ## 特性
 
-- 🔒 **密码登录** - 支持密码登录
 - 🎬 **多源视频搜索** - 支持自定义多个视频源 API，聚合搜索电影和电视剧
 - 🎬 **预测速** - 支持自定义多个视频源 API，聚合搜索电影和电视剧
 - 🎥 **高级播放器** - 基于 Artplayer，支持 HLS/M3U8 流媒体播放
@@ -103,19 +102,11 @@ cd NextTV
 # 安装依赖
 bun install
 
-# 创建.env.local文件并写入以下内容
-SESSION_SECRET=<your secret>
-PASSWORD=<your password>
-
 # 启动开发服务器
 bun dev
 ```
 
-访问 [http://localhost:3000](http://localhost:3000) 查看应用。
-
-也可以通过局域网 HTTP 地址（例如 `http://192.168.0.5:3000`）访问。登录会话的
-Cookie 会根据当前请求协议自动设置：HTTPS 使用 `Secure`，HTTP 不使用
-`Secure`。通过反向代理部署时，请确保代理正确传递 `X-Forwarded-Proto`。
+访问 [http://localhost:3000](http://localhost:3000) 查看应用。本分支已移除密码认证，打开即可直接使用。
 
 ### 构建生产版本
 
@@ -270,16 +261,11 @@ bun run build
 
 ### 1. 使用 Vercel 部署（推荐）
 
-Fork 项目后，点击 Vercel 按钮即可部署。
-需要设置`SESSION_SECRET`和`PASSWORD`环境变量。
-你可以使用[该网站](https://randomkeygen.com/secret-key)生成`SESSION_SECRET`。
-密码按照你需要设置的设置即可
+Fork 项目后，点击 Vercel 按钮即可部署。无需设置任何认证相关的环境变量。
 
 
 ### 2. 其他支持 Next.js 的云函数都可以尝试
-需要设置`SESSION_SECRET`和`PASSWORD`环境变量。
-你可以使用[该网站](https://randomkeygen.com/secret-key)生成`SESSION_SECRET`。
-密码按照你需要设置的设置即可
+无需设置任何认证相关的环境变量，部署后打开即可直接使用。
 
 ## 许可证
 
