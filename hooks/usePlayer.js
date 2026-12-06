@@ -6,7 +6,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { usePlayHistoryStore } from "@/store/usePlayHistoryStore";
 import { formatTime } from "@/lib/util";
 import { CustomHlsJsLoader } from "@/lib/hlsLoader";
-import { replaceDanmakuLoader } from "@/lib/artplayerDanmaku";
+import { bindDanmakuLoadNotices, replaceDanmakuLoader } from "@/lib/artplayerDanmaku";
 import { createDanmakuLoader } from "@/lib/danmakuApi";
 export function usePlayer({
   videoDetail,
@@ -222,7 +222,7 @@ export function usePlayer({
         },
         plugins: [
           artplayerPluginDanmuku({
-            danmuku: danmakuLoader,
+            danmuku: [],
             speed: 7.5,
             opacity: 1,
             fontSize: 23,
@@ -443,6 +443,14 @@ export function usePlayer({
           },
         ],
       });
+
+      bindDanmakuLoadNotices(artPlayerRef.current);
+      if (hasEnabledDanmaku) {
+        void replaceDanmakuLoader(
+          artPlayerRef.current.plugins.artplayerPluginDanmuku,
+          danmakuLoader,
+        );
+      }
 
       artPlayerRef.current.on("ready", () => {
         console.log("播放器就绪");

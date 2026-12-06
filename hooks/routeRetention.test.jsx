@@ -12,6 +12,7 @@ let testWindow;
 let createRoot;
 let SearchContent;
 let SourceBrowsePage;
+let Settings;
 let MotionProvider;
 let useVideoData;
 let settingsStore;
@@ -68,6 +69,7 @@ beforeAll(async () => {
   ({ createRoot } = await import("react-dom/client"));
   ({ default: SearchContent } = await import("../components/SearchContent"));
   ({ default: SourceBrowsePage } = await import("../app/(app)/source-browse/page"));
+  ({ default: Settings } = await import("../app/(app)/settings/page"));
   ({ MotionProvider } = await import("../components/MotionProvider"));
   ({ useVideoData } = await import("./useVideoData"));
   ({ useSettingsStore: settingsStore } = await import("../store/useSettingsStore"));
@@ -79,7 +81,10 @@ beforeAll(async () => {
 
 beforeEach(() => {
   testWindow.history.replaceState(null, "", "https://nexttv.test/search?q=film&source=two&page=3");
-  settingsStore.setState({ videoSources: sources });
+  settingsStore.setState({
+    videoSources: sources,
+    danmakuSources: [{ id: "danmaku", name: "测试弹幕源", url: "https://danmaku.test" }],
+  });
   historyStore.setState({ playHistory: [] });
   scrollStore.setState({ entries: {} });
   requests = mock(() => Promise.resolve(new Response(JSON.stringify(fixture), {
@@ -149,6 +154,48 @@ function UnprotectedRouteProbe() {
   const query = useSearchParams().get("q") || "empty";
   return <article key={query} data-unprotected>{query}</article>;
 }
+
+describe("设置表单弹窗防误触", () => {
+  for (const type of ["视频", "弹幕"]) {
+    for (const editing of [false, true]) {
+      const title = `${editing ? "编辑" : "添加"}${type}源`;
+      test(`${title}忽略遮罩点击和向外拖动，保留表单与明确关闭操作`, async () => {
+        if (type === "弹幕" && !editing) settingsStore.setState({ danmakuSources: [] });
+        await renderRoute(Settings, "/settings");
+        if (type === "弹幕") {
+          const tab = container.querySelector('button[aria-controls="settings-danmaku"]');
+          await act(async () => tab.click());
+        }
+        const trigger = container.querySelector(`button[aria-label${editing ? "^" : ""}="${title}"]`);
+        await act(async () => trigger.click());
+        const dialog = document.querySelector('[role="dialog"]');
+        const overlay = dialog.parentElement;
+        const input = dialog.querySelector("input");
+        const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        await act(async () => {
+          valueSetter.call(input, "未保存的修改");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+          overlay.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+          overlay.click();
+          overlay.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+          overlay.click();
+        });
+        expect(document.querySelector('[role="dialog"]')).toBe(dialog);
+        expect(overlay.hasAttribute("inert")).toBe(false);
+        expect(input.value).toBe("未保存的修改");
+        await act(async () => {
+          if (editing) {
+            document.dispatchEvent(new testWindow.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          } else {
+            dialog.querySelector(`button[aria-label="关闭${title}"]`).click();
+          }
+        });
+        expect(!dialog.isConnected || overlay.hasAttribute("inert")).toBe(true);
+      });
+    }
+  }
+});
 
 describe("real React Activity route retention", () => {
   test("the control case really re-renders hidden children with the global URL", async () => {

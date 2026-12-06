@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {unstable_cache} from "next/cache";
+import {parseCmsResponse} from "@/lib/cmsResponse";
 
 const getSearchData = unstable_cache(
   async (url) => {
@@ -13,9 +14,9 @@ const getSearchData = unstable_cache(
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
-    return await response.json();
+    return parseCmsResponse(await response.text());
   },
-  ["search-api"],
+  ["search-api-string-ids"],
   {
     revalidate: 3600,
     tags: ["search"],

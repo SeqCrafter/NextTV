@@ -20,7 +20,7 @@ export function AnimatedDialog({ isOpen, ...props }) {
   );
 }
 
-function DialogSurface({ children, onClose, className, overlayClassName, label, labelledBy, initialFocusSelector }) {
+function DialogSurface({ children, onClose, closeOnBackdrop = true, className, overlayClassName, label, labelledBy, initialFocusSelector }) {
   const dialogRef = useRef(null);
   const isPresent = useIsPresent();
   const isSheet = useMediaQuery("(max-width: 639px)");
@@ -33,7 +33,7 @@ function DialogSurface({ children, onClose, className, overlayClassName, label, 
       className={overlayClassName}
       inert={!isPresent}
       aria-hidden={!isPresent || undefined}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onClick={(event) => { if (closeOnBackdrop && event.target === event.currentTarget) onClose(); }}
     >
       <m.div
         {...surfaceMotion(isSheet, reduceMotion)}

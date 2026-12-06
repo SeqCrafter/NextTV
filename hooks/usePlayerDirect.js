@@ -5,7 +5,7 @@ import artplayerPluginDanmuku from "artplayer-plugin-danmuku";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { usePlayHistoryStore } from "@/store/usePlayHistoryStore";
 import { CustomHlsJsLoader } from "@/lib/hlsLoader";
-import { replaceDanmakuLoader } from "@/lib/artplayerDanmaku";
+import { bindDanmakuLoadNotices, replaceDanmakuLoader } from "@/lib/artplayerDanmaku";
 import { createDanmakuLoaderDirect } from "@/lib/danmakuApi";
 
 // 从 URL 检测视频格式
@@ -279,6 +279,8 @@ export function usePlayerDirect({
           },
         ],
       });
+
+      bindDanmakuLoadNotices(artPlayerRef.current);
 
       artPlayerRef.current.on("ready", () => {
         console.log("播放器就绪");

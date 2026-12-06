@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import {unstable_cache} from "next/cache";
+import {parseCmsResponse} from "@/lib/cmsResponse";
 
 function parseSingleVideo(videoDetail) {
   let episodes = [];
@@ -41,7 +42,7 @@ const checkVideoUpgrade = unstable_cache(
         throw new Error(`详情请求失败: ${response.status}`);
       }
 
-      const data = await response.json();
+      const data = parseCmsResponse(await response.text());
 
       if (
         !data ||
@@ -70,7 +71,7 @@ const checkVideoUpgrade = unstable_cache(
       throw error;
     }
   },
-  ["upgrade-api"],
+  ["upgrade-api-string-ids"],
   {revalidate: 3600, tags: ["upgrade"]},
 );
 
