@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { AnimatedDialog } from "@/components/AnimatedDialog";
 import { Select } from "@/components/Select";
+import { SubscriptionPanel } from "@/components/SubscriptionPanel";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import {
   MaterialSymbolsArrowUpwardRounded,
@@ -388,6 +389,7 @@ export default function Settings() {
                 )}
               </div>
             )}
+            <SubscriptionPanel />
           </section>
 
           <section id="settings-douban" hidden={activeSection !== "douban"} aria-labelledby="settings-douban-heading">
@@ -494,12 +496,12 @@ export default function Settings() {
 
           <section id="settings-data" hidden={activeSection !== "data"} aria-labelledby="settings-data-heading">
             <h2 id="settings-data-heading" className="text-lg font-semibold">数据管理</h2>
-            <p className="mt-1 text-sm text-muted">在浏览器之间迁移视频源与弹幕源。</p>
+            <p className="mt-1 text-sm text-muted">在浏览器之间迁移视频源、弹幕源和数据源订阅。</p>
             <div className="mt-4 space-y-6 rounded-xl bg-surface-light p-4 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold">导出源配置</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted">下载视频源、弹幕源和导出日期，保存为 JSON 文件。</p>
+                  <p className="mt-1 text-sm leading-6 text-muted">下载视频源、弹幕源、数据源订阅和导出日期，保存为 JSON 文件。</p>
                 </div>
                 <button type="button" onClick={handleExport} className="ui-button shrink-0">
                   <MaterialSymbolsDownload2Outline aria-hidden="true" className="text-xl" />
@@ -509,7 +511,7 @@ export default function Settings() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold">导入源配置</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted">用 JSON 文件替换当前两类源列表，不会合并。</p>
+                  <p className="mt-1 text-sm leading-6 text-muted">用 JSON 文件替换当前视频源、弹幕源和订阅，不会合并。</p>
                   <p className="mt-1 text-xs leading-5 text-muted">导入后会重新启用源，弹幕源仅保留第一个。</p>
                 </div>
                 <button type="button" onClick={handleImport} className="ui-button shrink-0">
@@ -518,7 +520,7 @@ export default function Settings() {
                 </button>
               </div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-muted">仅迁移源列表，不包含豆瓣代理、播放器设置、收藏或播放历史。</p>
+            <p className="mt-4 text-xs leading-5 text-muted">仅迁移源列表和订阅配置，不包含豆瓣代理、播放器设置、收藏或播放历史。</p>
           </section>
         </div>
       </div>

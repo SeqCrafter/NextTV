@@ -39,6 +39,7 @@
 - 🎯 **红果短剧推荐** - 基于红果短剧数据，展示热门和高分短剧内容
 - 🔗 **自定义豆瓣代理** - 自定义豆瓣 API 代理和图片代理，防止连接问题
 - ⚙️ **灵活配置** - 可视化管理视频源和弹幕源，支持导入导出
+- 📡 **数据源订阅** - 订阅 LibreTV、DecoTV 或 NextTV 远程 JSON 配置，按订阅合并更新视频源
 - ⌨️ **快捷键支持** - 丰富的键盘快捷键，提升观看体验
 - 🔔 **首页剧集更新提醒** - 首页继续观看区域展示剧集更新提醒
 - 🔗 **直链播放** - 支持直链播放(尝试使用openlist的链接播放高清视频)，支持 MP4，m3u8 等多种格式
@@ -197,6 +198,7 @@ https://<搭建地址>/{token}
   - 启用/禁用视频源
   - 调整源优先级
   - 导入/导出配置
+  - 添加、编辑、检查和取消数据源订阅
 
 - **弹幕源管理**：
   - 类似视频源的管理功能
@@ -226,6 +228,157 @@ https://<搭建地址>/{token}
   ]
 }
 ```
+
+### 9. 数据源订阅
+
+在“设置 → 视频源 → 数据源订阅”中添加公开的 HTTP(S) JSON 配置 URL。添加后需要手动点击“检查”，也可使用“全部检查”并发检查所有已启用订阅；不会在页面刷新、后台或服务端定时自动拉取。
+
+支持以下配置结构，解析时会自动识别：
+
+```json
+{
+  "sources": [
+    { "name": "示例资源", "key": "example", "api": "https://example.com/api.php/provide/vod" }
+  ]
+}
+```
+
+```json
+[
+  { "name": "数组源", "url": "https://example.org/api.php/provide/vod" }
+]
+```
+
+DecoTV 的 `api_site` 键值结构也可直接使用：
+
+```json
+{
+  "api_site": {
+    "example": {
+      "name": "示例资源",
+      "api": "https://example.com/api.php/provide/vod"
+    }
+  }
+}
+```
+
+NextTV 设置导出中的 `{ "videoSources": [...] }` 同样受支持。源地址字段支持 `url`、`api`、`apiUrl`、`baseUrl`，名称字段支持 `name`、`title`、`siteName`；只导入 HTTP(S) 视频源，不导入直播源和弹幕源。
+
+**限制与重试**
+
+| 项目 | 限制/行为 |
+| --- | --- |
+| 订阅数量 | 最多 50 个；规范化后相同的 URL 不可重复注册 |
+| 单个配置 | 最多 100 个有效、按 URL 去重后的视频源 |
+| 响应大小 | 最大 512 KiB |
+| 请求与读取超时 | 每次尝试 8 秒，包含响应体读取 |
+| 重定向 | 最多 5 次，并逐跳校验目标 |
+| 失败重试 | 网络错误、超时、429、5xx 最多 3 次请求尝试（2 次退避等待）；确定性 4xx 不重试 |
+| 并发 | 同一订阅的进行中检查复用同一 Promise；全部检查最多 3 个并发 |
+| 失败处理 | 保留上次成功快照和已导入源，记录连续失败与错误信息 |
+| 登录与安全 | 拉取接口需要有效会话；禁止凭据 URL、localhost、内网/保留 IP 及解析到这些地址的域名 |
+
+> 由于上述 SSRF 防护，不能订阅 `http://127.0.0.1`、局域网地址或仅在内网可访问的配置服务。请使用部署环境可公开解析和访问的 HTTPS 地址。DNS 重绑定的完整固定连接防护需要自定义网络 Agent，当前版本会在连接前校验全部 DNS 结果。
+
+**合并、冲突和取消语义**
+
+- 订阅 URL 会统一主机大小写、默认端口、查询参数顺序、空查询和非根路径尾斜杠；例如 `/config` 与 `/config/` 视为同一订阅地址。
+- 来源以规范化 URL 为身份。同一逻辑 `key` 更换 API URL 会按“删除旧 URL、新增新 URL”处理，因此原来源 ID、排列位置和本地启用状态不会沿用到新 URL。
+- 每个导入源带有 `subscriptionId` 和 `sourceKey`。更新只增删改该订阅拥有的源，不覆盖手动源或其他订阅。
+- 更新时保留已有源 ID、排列位置和用户设置的启用状态；远程名称和 key 会同步。
+- 同一 URL 已被手动源或其他订阅占用时，不创建重复条目，并在检查结果中报告冲突。占用释放后，后续检查可补入该源。
+- 手动删除某个已导入源后，只要远程内容没有删除或修改它，后续检查不会反复将其加回；远程新增条目仍会正常导入。
+- 取消订阅时可选择“保留已导入源”（移除订阅归属并转为手动源）或“移除订阅及来源”。
+- “恢复默认视频源”或导入不含 `subscriptions` 的旧配置会清除已应用快照基线，下一次检查按首次导入重新合并。
+- 设置导出包含订阅和来源归属；导入新备份会恢复订阅及最近成功快照，不会自动发起网络请求。
+
+**编程调用**
+
+以下 API 均在客户端使用：
+
+```js
+import {
+  checkSubscription,
+  checkAllSubscriptions,
+  previewSubscription,
+} from "@/lib/subscriptions/clientRuntime";
+import {
+  subscribeToSubscriptionEvents,
+} from "@/lib/subscriptions/events";
+import { useSubscriptionsStore } from "@/store/useSubscriptionsStore";
+
+const store = useSubscriptionsStore.getState();
+const subscription = store.addSubscription({
+  name: "我的订阅",
+  url: "https://example.com/sources.json",
+});
+
+const unsubscribe = subscribeToSubscriptionEvents((event) => {
+  // subscription.added / updated / created / unchanged / error / removed
+  console.log(event.type, event.subscriptionId, event.counts);
+});
+
+const result = await checkSubscription(subscription.id);
+const allResults = await checkAllSubscriptions();
+
+// 只拉取并计算差异，不修改订阅或视频源。
+const preview = await previewSubscription(subscription.id);
+console.log(preview.diff, preview.previewSources, preview.conflicts);
+
+store.setSubscriptionEnabled(subscription.id, false);
+store.updateSubscription(subscription.id, { name: "新名称" });
+store.removeSubscription(subscription.id); // 仅删除订阅，来源处理见 merge.js
+
+unsubscribe(); // 组件卸载时必须调用，避免残留监听器
+```
+
+取消订阅时如需同时处理视频源：
+
+```js
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { detachSubscriptionSources } from "@/lib/subscriptions/merge";
+
+const { videoSources, setVideoSources } = useSettingsStore.getState();
+setVideoSources(detachSubscriptionSources(videoSources, subscription.id, true));
+useSubscriptionsStore.getState().removeSubscription(subscription.id);
+```
+
+`detachSubscriptionSources` 的第三个参数为 `false` 时保留来源并转为手动源，为 `true` 时移除该订阅拥有的来源。
+
+**扩展新格式**
+
+在解析入口加载的模块中注册适配器即可，网络、重试、事件和合并流程无需修改：
+
+```js
+import { registerSubscriptionAdapter } from "@/lib/subscriptions/adapters";
+
+const unregister = registerSubscriptionAdapter("my-format", (data) => {
+  if (data?.my_sources === undefined) return null;
+  return data.my_sources.map((item) => ({
+    name: item.title,
+    url: item.api,
+    key: item.id,
+    enabled: true,
+    type: "video",
+  }));
+});
+
+// 卸载扩展时：unregister();
+```
+
+适配器返回 `null` 表示不匹配当前格式；返回数组（包括空数组）表示匹配。最终 URL 规范化、去重、数量限制和空源校验由统一解析器完成。
+
+**测试**
+
+```powershell
+# 如已安装 Bun
+bun test
+
+# Windows 环境也可通过临时 Bun 运行器执行，无需新增项目依赖
+npx --yes bun@1.3.5 test
+```
+
+测试中的远程请求、DNS、时钟和并发均为注入或模拟，不访问真实第三方配置或内网地址。
 
 ## 快捷键
 

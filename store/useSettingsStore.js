@@ -3,6 +3,7 @@
 import {create} from "zustand";
 import {persist} from "zustand/middleware";
 import {DEFAULT_VIDEO_SOURCES, DEFAULT_DANMAKU_SOURCES} from "../lib/constants";
+import {useSubscriptionsStore} from "./useSubscriptionsStore";
 
 export const useSettingsStore = create(
   persist(
@@ -84,6 +85,8 @@ export const useSettingsStore = create(
           };
         }),
 
+      setVideoSources: (videoSources) => set({videoSources}),
+
       moveSource: (id, direction, type) =>
         set((state) => {
           const key = type === "video" ? "videoSources" : "danmakuSources";
@@ -107,10 +110,12 @@ export const useSettingsStore = create(
       resetToDefaults: (type) =>
         set((state) => {
           if (type === "video") {
+            useSubscriptionsStore.getState().clearAppliedSnapshots();
             return {videoSources: DEFAULT_VIDEO_SOURCES};
           } else if (type === "danmaku") {
             return {danmakuSources: DEFAULT_DANMAKU_SOURCES};
           } else {
+            useSubscriptionsStore.getState().clearAppliedSnapshots();
             return {
               videoSources: DEFAULT_VIDEO_SOURCES,
               danmakuSources: DEFAULT_DANMAKU_SOURCES,
@@ -120,9 +125,11 @@ export const useSettingsStore = create(
 
       exportSettings: () => {
         const state = get();
+        const subscriptions = useSubscriptionsStore.getState().exportSubscriptions();
         return {
           videoSources: state.videoSources,
           danmakuSources: state.danmakuSources,
+          subscriptions,
           exportDate: new Date().toISOString(),
         };
       },
@@ -133,13 +140,15 @@ export const useSettingsStore = create(
           if (Array.isArray(data.videoSources)) {
             videoSources = data.videoSources
               .map((source, index) => ({
-                id: Date.now().toString() + index,
+                id: source.id || Date.now().toString() + index,
                 name: source.name || source.Name || "",
                 key: source.key || source.Key || "",
                 url: source.url || source.URL || "",
                 description: source.description || source.Description || "",
-                enabled: true,
+                enabled: source.enabled !== undefined ? source.enabled !== false : true,
                 type: "video",
+                ...(source.subscriptionId ? {subscriptionId: source.subscriptionId} : {}),
+                ...(source.sourceKey ? {sourceKey: source.sourceKey} : {}),
               }))
               .filter((s) => s.name && s.url);
           }
@@ -161,6 +170,12 @@ export const useSettingsStore = create(
                 },
               ];
             }
+          }
+
+          if (Array.isArray(data.subscriptions)) {
+            useSubscriptionsStore.getState().importSubscriptions(data.subscriptions);
+          } else {
+            useSubscriptionsStore.getState().clearAppliedSnapshots();
           }
 
           return {
