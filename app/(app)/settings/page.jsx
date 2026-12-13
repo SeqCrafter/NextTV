@@ -16,7 +16,7 @@ import {
   MaterialSymbolsCloseRounded,
 } from "@/components/icons";
 
-const fieldClassName = "min-h-11 w-full rounded-lg border border-line bg-background-light px-3 py-2 text-base text-ink placeholder:text-muted focus:bg-surface-light focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-light";
+const fieldClassName = "min-h-11 w-full rounded-lg border border-control-border bg-background-light px-3 py-2 text-base text-ink placeholder:text-muted focus:bg-surface-light focus-visible:ring-2 focus-visible:ring-primary-dark focus-visible:ring-offset-2 focus-visible:ring-offset-surface-light";
 
 const SourceItem = ({ source, type, index, totalCount, toggleSource, onEdit, onDelete, onMoveUp, onMoveDown }) => {
   const canMoveUp = index > 0;
@@ -47,8 +47,8 @@ const SourceItem = ({ source, type, index, totalCount, toggleSource, onEdit, onD
             checked={source.enabled}
             onChange={() => toggleSource(source.id, type)}
           />
-          <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-line peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ink peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-light">
-            <span className={`absolute left-1 top-1 size-4 rounded-full bg-surface-light ${source.enabled ? "translate-x-4" : "translate-x-0"}`} />
+          <span aria-hidden="true" className="relative h-6 w-10 rounded-full bg-control-border peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary-dark peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-light">
+            <span className={`absolute left-1 top-1 size-4 rounded-full ${source.enabled ? "translate-x-4 bg-on-primary" : "translate-x-0 bg-surface-light"}`} />
           </span>
         </label>
         <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ const Modal = ({ isOpen, onClose, title, initialFocusSelector, children }) => {
       closeOnBackdrop={false}
       labelledBy={titleId}
       initialFocusSelector={initialFocusSelector}
-      overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 px-2 pt-4 backdrop-blur-sm sm:items-center sm:p-4"
+      overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-overlay px-2 pt-4 backdrop-blur-sm sm:items-center sm:p-4"
       className="flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-surface-light text-ink shadow-soft sm:max-h-[90dvh] sm:rounded-2xl"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">

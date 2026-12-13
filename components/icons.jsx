@@ -106,6 +106,39 @@ export function MaterialSymbolsSettingsOutlineRounded(props) {
   );
 }
 
+export function MaterialSymbolsLightModeOutlineRounded(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" {...props}>
+      <path
+        fill="currentColor"
+        d="M12 17q-2.075 0-3.537-1.463T7 12t1.463-3.537T12 7t3.538 1.463T17 12t-1.463 3.537T12 17m0-2q1.25 0 2.125-.875T15 12t-.875-2.125T12 9t-2.125.875T9 12t.875 2.125T12 15m-1-9V3h2v3zm0 15v-3h2v3zM3 13v-2h3v2zm15 0v-2h3v2zM5.6 7L3.45 4.85l1.4-1.4L7 5.6zm12.95 12.95L16.4 17.4l1.4-1.4 2.15 2.15zM18.4 7L17 5.6l2.15-2.15l1.4 1.4zM4.85 20.55L3.45 19.15L5.6 17l1.4 1.4z"
+      />
+    </svg>
+  );
+}
+
+export function MaterialSymbolsDarkModeOutlineRounded(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" {...props}>
+      <path
+        fill="currentColor"
+        d="M12 21q-3.775 0-6.387-2.613T3 12q0-3.35 2.113-5.912T10.5 3.1q.475-.075.838.213T11.75 4.05q.075.45-.125.838t-.575.587q-1.45.8-2.3 2.238T7.9 10.85q0 2.275 1.613 3.888T13.4 16.35q1.7 0 3.138-.85t2.237-2.3q.2-.375.588-.575t.837-.125q.45.075.738.438t.212.837q-.425 3.275-2.987 5.313T12 21m0-2q2.425 0 4.188-1.513T18.45 13.7q-.975.65-2.088 1t-2.362.3q-3.1 0-5.275-2.175T6.55 7.55q0-1.25.325-2.375t.975-2.075q-2.275.8-3.562 2.813T3 10.35q0 3.75 2.625 6.2T12 19"
+      />
+    </svg>
+  );
+}
+
+export function MaterialSymbolsMonitorOutlineRounded(props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" {...props}>
+      <path
+        fill="currentColor"
+        d="M8 21v-2H4q-.825 0-1.412-.587T2 17V5q0-.825.588-1.412T4 3h16q.825 0 1.413.588T22 5v12q0 .825-.587 1.413T20 19h-4v2zm2-2h4v-2h-4zm-6-2h16V5H4zm0 0V5z"
+      />
+    </svg>
+  );
+}
+
 export function MaterialSymbolsSwapVertRounded(props) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" {...props}>

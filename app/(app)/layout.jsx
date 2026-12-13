@@ -4,6 +4,7 @@ import { geist, notoSansSC, notoSerifSC } from "@/app/fonts";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
+import { ThemeScript, ThemeSync } from "@/components/ThemeProvider";
 
 export const metadata = {
   title: "NextTV - 影视无限",
@@ -16,17 +17,22 @@ export const viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: "#f5f4f0",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="zh-CN"
+      suppressHydrationWarning
       className={`${geist.variable} ${notoSansSC.variable} ${notoSerifSC.variable} antialiased`}
       data-scroll-behavior="smooth"
     >
-      <body className="bg-background-light text-ink min-h-dvh flex flex-col pb-mobile-nav selection:bg-primary selection:text-ink">
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="bg-background-light text-ink min-h-dvh flex flex-col pb-mobile-nav selection:bg-primary selection:text-on-primary">
+        <ThemeSync />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-surface-light focus:px-4 focus:py-3 focus:shadow-card">
           跳到主要内容
         </a>

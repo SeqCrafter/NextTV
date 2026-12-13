@@ -42,7 +42,7 @@ export default function DirectInputPage() {
         <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); handlePlay(); }}>
           <div>
             <label htmlFor="stream-url" className="block text-sm font-medium text-ink mb-2">
-              播放链接 <span aria-hidden="true" className="text-rose-700">*</span>
+              播放链接 <span aria-hidden="true" className="text-danger">*</span>
             </label>
             <input
               id="stream-url"
@@ -133,7 +133,7 @@ export default function DirectInputPage() {
               href="https://openlist.cc"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-amber-900 transition-colors"
+              className="underline underline-offset-2 hover:text-primary-dark transition-colors"
             >
               OpenList
             </a>{" "}

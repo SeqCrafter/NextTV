@@ -30,20 +30,20 @@ function LoginForm() {
       <div className={`w-full max-w-md mx-auto transition-transform ${state?.error ? "animate-shake" : ""}`}>
         {/* Title */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink mb-2">
             欢迎回来
           </h1>
-          <p className="text-gray-400 text-sm">
+          <p className="text-muted text-sm">
             请输入密码以继续访问
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white border border-gray-200/80 rounded-2xl p-6 md:p-8">
+        <div className="bg-surface-light border border-line rounded-2xl p-6 md:p-8">
           <form action={formAction} className="space-y-5">
             {/* Proxy redirect error banner */}
             {proxyMessage && !state?.error && (
-              <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
+              <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-warning-soft border border-warning-border text-warning-ink text-sm">
                 <MaterialSymbolsWarningRounded className="shrink-0 text-[18px]" />
                 {proxyMessage}
               </div>
@@ -53,7 +53,7 @@ function LoginForm() {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="block text-sm font-semibold text-ink mb-2"
               >
                 密码
               </label>
@@ -65,9 +65,9 @@ function LoginForm() {
                   placeholder="请输入访问密码"
                   className={`w-full px-4 py-3 pr-12 text-sm rounded-xl border ${
                     state?.error
-                      ? "border-red-300 bg-red-50/50 focus:ring-red-300/40 focus:border-red-400"
-                      : "border-gray-200 bg-gray-50 focus:ring-primary/40 focus:border-primary"
-                  } text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:bg-white transition-all`}
+                      ? "border-danger bg-danger-soft focus:ring-danger/20 focus:border-danger"
+                      : "border-line bg-background-light focus:ring-primary/25 focus:border-primary-dark"
+                  } text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:bg-surface-light transition-all`}
                   autoFocus
                   autoComplete="current-password"
                   disabled={isPending}
@@ -75,7 +75,7 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center size-11 rounded-lg text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center size-11 rounded-lg text-muted hover:text-ink transition-colors cursor-pointer"
                   tabIndex={-1}
                   aria-label={showPassword ? "隐藏密码" : "显示密码"}
                 >
@@ -90,7 +90,7 @@ function LoginForm() {
               {/* Server Action Error */}
               {state?.error && (
                 <div className="mt-2">
-                  <p className="text-xs text-red-500 flex items-center gap-1">
+                  <p className="text-xs text-danger flex items-center gap-1">
                     <MaterialSymbolsErrorRounded className="text-[14px]" />
                     {state.error}
                   </p>
@@ -103,12 +103,12 @@ function LoginForm() {
               id="login-submit"
               type="submit"
               disabled={isPending}
-              className="w-full py-3 bg-primary hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer btn-press"
+              className="w-full py-3 bg-primary hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-primary rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer btn-press"
             >
               {isPending ? (
                 <>
                   <svg
-                    className="animate-spin h-4 w-4 text-white"
+                    className="animate-spin h-4 w-4 text-on-primary"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -140,7 +140,7 @@ function LoginForm() {
         </div>
 
         {/* Footer hint */}
-        <p className="text-center text-xs text-gray-300 mt-6">
+        <p className="text-center text-xs text-muted mt-6">
           NextTV · 影视无限
         </p>
       </div>

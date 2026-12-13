@@ -51,7 +51,7 @@ export function FavoriteButton({ source, id, videoDetail, className = "", showLa
       disabled={!videoDetail || !id || !source}
       aria-label={favoriteState ? "取消收藏" : "添加收藏"}
       aria-pressed={favoriteState}
-      className={`ui-button ${showLabel ? "" : "ui-icon-button"} ${favoriteState ? "bg-rose-50 text-rose-700 border-rose-200" : "text-muted"} ${className}`}
+      className={`ui-button ${showLabel ? "" : "ui-icon-button"} ${favoriteState ? "bg-danger-soft text-danger border-danger-border" : "text-muted"} ${className}`}
       title={favoriteState ? "取消收藏" : "添加收藏"}
     >
       <m.span

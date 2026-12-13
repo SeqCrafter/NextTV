@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { SearchBox } from "@/components/SearchBox";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   MaterialSymbolsHistoryRounded,
   MaterialSymbolsFavoriteOutlineRounded,
@@ -136,15 +137,15 @@ export function Navbar() {
           <nav aria-label="内容导航" className="hidden md:flex items-center gap-1 mr-auto ml-2">
             <Link href="/" onClick={() => setOpenPanel(null)} aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${pathname === "/" ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-surface-active hover:text-ink"}`}>
               <MaterialSymbolsHomeOutlineRounded className="text-xl" aria-hidden="true" />
-              发现
+              
             </Link>
             <Link href="/source-browse" onClick={() => setOpenPanel(null)} aria-current={pathname === "/source-browse" ? "page" : undefined} className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${pathname === "/source-browse" ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-surface-active hover:text-ink"}`}>
               <MaterialSymbolsGridViewOutlineRounded className="text-xl" aria-hidden="true" />
-              源浏览
+              源
             </Link>
             <Link href="/direct-input" onClick={() => setOpenPanel(null)} aria-current={pathname === "/direct-input" || pathname === "/direct" ? "page" : undefined} className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${pathname === "/direct-input" || pathname === "/direct" ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-surface-active hover:text-ink"}`}>
               <MaterialSymbolsDirectionsAltOutlineRounded className="text-xl" aria-hidden="true" />
-              直链播放
+              直链
             </Link>
           </nav>
 
@@ -200,6 +201,8 @@ export function Navbar() {
                 {!isMobile && libraryPanel}
               </AnimatePresence>
             </div>
+
+            <ThemeToggle />
 
             <Link
               href="/settings"
@@ -285,7 +288,7 @@ function LibrarySheet({ children, onClose, sheetRef }) {
   const isPresent = useIsPresent();
   return (
     <div ref={sheetRef} inert={!isPresent} aria-hidden={!isPresent || undefined}>
-      <m.div {...backdropMotion} aria-hidden="true" className="fixed inset-0 z-[60] bg-gray-900/40 backdrop-blur-sm" onClick={onClose} />
+      <m.div {...backdropMotion} aria-hidden="true" className="fixed inset-0 z-[60] bg-overlay backdrop-blur-sm" onClick={onClose} />
       {children}
     </div>
   );

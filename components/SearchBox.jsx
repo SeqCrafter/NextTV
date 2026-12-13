@@ -76,7 +76,7 @@ export function SearchBox({ initialValue = "", onSearch, placeholder = "搜索�
       className="w-full relative"
       onKeyDown={(e) => { if (e.key === "Escape") setShowHistory(false); }}
     >
-      <form role="search" aria-label={compact ? "导航搜索" : "影视搜索"} onSubmit={handleSearch} className="w-full relative flex items-center gap-1 rounded-xl border border-line bg-surface-light p-1 transition-[border-color,box-shadow] hover:border-[#d6d2c7] focus-within:border-primary-dark/50 focus-within:ring-3 focus-within:ring-primary/15">
+      <form role="search" aria-label={compact ? "导航搜索" : "影视搜索"} onSubmit={handleSearch} className="w-full relative flex items-center gap-1 rounded-xl border border-control-border bg-surface-light p-1 transition-[border-color,box-shadow] hover:border-primary-dark/60 focus-within:border-primary-dark/50 focus-within:ring-3 focus-within:ring-primary/15">
         <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-muted">
           <MaterialSymbolsSearchRounded className="text-xl" aria-hidden="true" />
         </div>
@@ -110,7 +110,7 @@ export function SearchBox({ initialValue = "", onSearch, placeholder = "搜索�
               <MaterialSymbolsHistoryRounded className="text-[18px]" aria-hidden="true" />
               <span className="font-medium">搜索历史</span>
             </div>
-            <button type="button" onClick={clearHistory} className="rounded-lg px-2 min-h-11 text-xs font-medium text-muted hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer btn-press">
+            <button type="button" onClick={clearHistory} className="rounded-lg px-2 min-h-11 text-xs font-medium text-muted hover:bg-danger-soft hover:text-danger transition-colors cursor-pointer btn-press">
               清除全部
             </button>
           </div>

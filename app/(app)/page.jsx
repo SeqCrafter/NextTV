@@ -264,7 +264,7 @@ export default function Home() {
         onClose={() => setShowTagModal(false)}
         labelledBy="tag-modal-title"
         initialFocusSelector='input[name="tagName"]'
-        overlayClassName="fixed inset-0 bg-gray-900/40 backdrop-blur-md flex items-end sm:items-center justify-center z-[60]"
+        overlayClassName="fixed inset-0 bg-overlay backdrop-blur-md flex items-end sm:items-center justify-center z-[60]"
         className="glass-panel relative flex flex-col rounded-t-3xl sm:rounded-2xl px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 max-w-md w-full sm:mx-4 max-h-[85dvh] sm:max-h-[90vh] overflow-hidden outline-none"
       >
             <div className="sheet-handle sm:hidden mb-2" aria-hidden="true" />
@@ -288,7 +288,7 @@ export default function Home() {
                   <m.div layout="position" key={tag} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }} className="max-w-full bg-surface-active text-ink pl-3 pr-1 rounded-lg text-sm font-medium flex items-center gap-1">
                     <span className="min-w-0 truncate" title={tag}>{tag}</span>
                     {tag !== "热门" && (
-                      <button onClick={() => handleDeleteTag(tag)} aria-label={`删除标签 ${tag}`} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-rose-700 cursor-pointer btn-press">
+                      <button onClick={() => handleDeleteTag(tag)} aria-label={`删除标签 ${tag}`} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-danger cursor-pointer btn-press">
                         <MaterialSymbolsCloseRounded className="text-[16px]" />
                       </button>
                     )}
