@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>当前离线 - NextTV</title>
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem("nexttv-theme"));
+          var mode = saved && saved.state && saved.state.mode;
+          var dark = mode === "dark" || (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#17191c" : "#f5f4f0");
+        } catch (_) {}
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #f5f4f0;
+        --surface: #fffefa;
+        --text: #292b2e;
+        --muted: #62656b;
+        --line: #e5e3dc;
+        --primary: #edbb4d;
+        --on-primary: #29241c;
+      }
+      html.dark {
+        color-scheme: dark;
+        --background: #17191c;
+        --surface: #22252a;
+        --text: #f1f2f3;
+        --muted: #b3b8c0;
+        --line: #3a3f46;
+        --on-primary: #201c14;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+        background: var(--background);
+        color: var(--text);
+        font-family: var(--font-sans), "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      }
+      main {
+        width: min(100%, 420px);
+        padding: 36px 28px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--surface);
+        text-align: center;
+        box-shadow: 0 16px 40px -12px rgba(17, 24, 39, 0.14);
+      }
+      img { width: 88px; height: 88px; object-fit: contain; margin-bottom: 12px; }
+      h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.3; }
+      p { margin: 0 0 24px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+      button {
+        min-height: 46px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:focus-visible { outline: 3px solid rgba(135, 96, 25, 0.35); outline-offset: 3px; }
+      button:active { transform: translateY(1px); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="" width="88" height="88" />
+      <h1>当前无法连接网络</h1>
+      <p>已缓存的页面可在重新打开后离线访问。搜索、视频播放和数据源更新需要网络连接。</p>
+      <button type="button" onclick="window.location.reload()">重新连接</button>
+    </main>
+  </body>
+</html>

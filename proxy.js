@@ -2,7 +2,17 @@ import { NextResponse } from "next/server";
 import { decrypt } from "@/lib/session-token";
 
 const publicRoutes = ["/login"];
-const publicAssets = ["/logo.png", "/favicon.ico", "/sitemap.xml", "/robots.txt"];
+const publicAssets = [
+  "/logo.png",
+  "/favicon.ico",
+  "/favicon-32x32.png",
+  "/apple-touch-icon.png",
+  "/manifest.json",
+  "/offline.html",
+  "/sitemap.xml",
+  "/robots.txt",
+];
+const publicAssetPrefixes = ["/icons/", "/serwist/"];
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
@@ -12,7 +22,8 @@ export async function proxy(request) {
     pathname.startsWith("/api/") ||
     pathname === "/_next" ||
     pathname.startsWith("/_next/") ||
-    publicAssets.includes(pathname)
+    publicAssets.includes(pathname) ||
+    publicAssetPrefixes.some((prefix) => pathname.startsWith(prefix))
   ) {
     return NextResponse.next();
   }
@@ -53,6 +64,6 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    "/((?!api(?:/|$)|_next(?:/|$)|logo\\.png$|favicon\\.ico$|sitemap\\.xml$|robots\\.txt$).*)",
+    "/((?!api(?:/|$)|_next(?:/|$)|icons(?:/|$)|serwist(?:/|$)|logo\\.png$|favicon\\.ico$|favicon-32x32\\.png$|apple-touch-icon\\.png$|manifest\\.json$|offline\\.html$|sitemap\\.xml$|robots\\.txt$).*)",
   ],
 };

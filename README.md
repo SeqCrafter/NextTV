@@ -40,6 +40,7 @@
 - 🔗 **自定义豆瓣代理** - 自定义豆瓣 API 代理和图片代理，防止连接问题
 - ⚙️ **灵活配置** - 可视化管理视频源和弹幕源，支持导入导出
 - 📡 **数据源订阅** - 订阅 LibreTV、DecoTV 或 NextTV 远程 JSON 配置，按订阅合并更新视频源
+- 📲 **PWA 支持** - 可安装到桌面/主屏幕，缓存静态资源与已访问页面，提供基础离线回退
 - ⌨️ **快捷键支持** - 丰富的键盘快捷键，提升观看体验
 - 🔔 **首页剧集更新提醒** - 首页继续观看区域展示剧集更新提醒
 - 🔗 **直链播放** - 支持直链播放(尝试使用openlist的链接播放高清视频)，支持 MP4，m3u8 等多种格式
@@ -379,6 +380,48 @@ npx --yes bun@1.3.5 test
 ```
 
 测试中的远程请求、DNS、时钟和并发均为注入或模拟，不访问真实第三方配置或内网地址。
+
+### 10. PWA 与离线访问
+
+项目使用 `@serwist/turbopack` + `serwist`，兼容当前 Next.js 16 Turbopack 构建，无需把 `next dev` 或 `next build` 切换为 Webpack。
+
+**安装要求**
+
+- 生产环境，且通过 HTTPS 或 `localhost` 访问；普通 HTTP 局域网地址无法注册 Service Worker。
+- 使用支持 Web App Manifest 和 Service Worker 的 Chrome、Edge、Safari 或 Firefox。
+- 桌面浏览器可从地址栏安装图标选择“安装”；iOS Safari 使用“分享 → 添加到主屏幕”。
+- Manifest 位于 `/manifest.json`，包含 192/512 普通图标和 maskable 图标、Apple touch icon、`standalone` 启动模式及明暗主题颜色。
+
+**缓存边界**
+
+| 请求类型 | 策略 |
+| --- | --- |
+| `/_next/static/` 构建资源 | Cache First，最多 128 条、30 天未使用后过期 |
+| 同源静态图片（不含 `/api/*` 图片代理和 `/_next/image`） | Stale While Revalidate，最多 64 条、7 天未使用后过期 |
+| `/` 与 `/help` 文档导航 | Network First，5 秒网络超时，最多 32 条、7 天未使用后过期；设置、搜索、浏览和播放页不写入文档缓存 |
+| RSC 数据载荷、`/api/*`、Server Action | 不写入 PWA 运行时缓存，始终走网络 |
+| 跨域图片、视频、字幕和弹幕接口 | 不缓存，避免第三方响应及流媒体范围请求异常 |
+| POST 等非 GET 请求 | 不缓存 |
+| 重定向、非 200、`Cache-Control: no-store` 页面 | 不写入页面缓存，避免保存登录重定向或敏感响应 |
+
+首次安装会预缓存离线页、Manifest、图标和公开静态资源。已经在线成功访问的首页或帮助页可在断网时重新打开；其他页面及从未访问且没有缓存的导航会显示 `/offline.html`。离线只提供基础外壳，搜索、播放、设置、登录及数据源更新仍需网络。
+
+**更新与清理**
+
+- Service Worker 位于 `/serwist/sw.js`，注册时使用 `updateViaCache: "none"`，避免浏览器缓存 SW 脚本本身。
+- 新版本安装后 `skipWaiting` 并接管客户端，Serwist 清理旧预缓存，激活时还会清理 `nexttv-pwa-*` 下的旧版本运行时缓存。
+- 不会在检测到更新时强制刷新正在使用的页面；下次重新加载或重新打开应用即可使用新版本。
+- 开发环境不注册 SW；如浏览器中残留旧版本，可在开发者工具 → Application → Service Workers 中注销，并清除站点 Cache Storage。
+
+**验证**
+
+```powershell
+npm run lint
+npx --yes bun@1.3.5 test lib/pwa
+npm run build
+```
+
+生产构建后，可在 Chrome/Edge DevTools 的 **Application → Manifest / Service Workers / Cache Storage** 检查安装信息、SW 状态和缓存；在 **Network** 中选择 Offline 后刷新，验证已缓存页面与离线回退。Lighthouse 的 PWA 检查可用于本地生产地址，但不同版本 Lighthouse 对 PWA 类别的评分项可能不同，且实际安装能力还取决于浏览器、HTTPS 和设备。
 
 ## 快捷键
 

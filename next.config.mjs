@@ -1,5 +1,6 @@
 import path from "path";
 import { fileURLToPath } from "url";
+import { withSerwist } from "@serwist/turbopack";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,6 +12,13 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   output: "standalone",
+  outputFileTracingIncludes: {
+    "**": [
+      "./app/sw.js",
+      "./lib/pwa/cache-policy.js",
+      "./lib/pwa/precache-assets.js",
+    ],
+  },
   experimental: {
     agentUpgrade: "security",
   },
@@ -36,4 +44,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

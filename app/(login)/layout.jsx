@@ -1,10 +1,28 @@
 import "../globals.css";
 import { geist, notoSansSC, notoSerifSC } from "@/app/fonts";
 import { ThemeScript, ThemeSync } from "@/components/ThemeProvider";
+import { PwaRegistration } from "@/components/PwaRegistration";
 
 export const metadata = {
+  applicationName: "NextTV",
   title: "NextTV - 影视无限",
   description: "请输入密码以访问 NextTV",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "NextTV",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport = {
@@ -31,6 +49,7 @@ export default function RootLayout({ children }) {
         <main className="flex-1 flex flex-col items-center w-full px-4 md:px-8 pb-12">
           {children}
         </main>
+        <PwaRegistration />
       </body>
     </html>
   );

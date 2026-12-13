@@ -5,10 +5,28 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ThemeScript, ThemeSync } from "@/components/ThemeProvider";
+import { PwaRegistration } from "@/components/PwaRegistration";
 
 export const metadata = {
+  applicationName: "NextTV",
   title: "NextTV - 影视无限",
   description: "NextTV 影视播放平台",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "NextTV",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 // viewportFit: cover 让页面延伸到刘海/底部手势条区域，配合 env(safe-area-inset-*) 留白
@@ -45,6 +63,7 @@ export default function RootLayout({ children }) {
           </main>
           <Footer />
         </MotionProvider>
+        <PwaRegistration />
       </body>
     </html>
   );
