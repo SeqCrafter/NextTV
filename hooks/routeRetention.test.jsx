@@ -16,9 +16,11 @@ let Settings;
 let MotionProvider;
 let useVideoData;
 let settingsStore;
+let subscriptionsStore;
 let historyStore;
 let scrollStore;
 let originalSettings;
+let originalSubscriptions;
 let originalHistory;
 let originalGlobals;
 let originalAnimate;
@@ -73,9 +75,11 @@ beforeAll(async () => {
   ({ MotionProvider } = await import("../components/MotionProvider"));
   ({ useVideoData } = await import("./useVideoData"));
   ({ useSettingsStore: settingsStore } = await import("../store/useSettingsStore"));
+  ({ useSubscriptionsStore: subscriptionsStore } = await import("../store/useSubscriptionsStore"));
   ({ usePlayHistoryStore: historyStore } = await import("../store/usePlayHistoryStore"));
   ({ useBrowseScrollStore: scrollStore } = await import("../store/useBrowseScrollStore"));
   originalSettings = settingsStore.getState();
+  originalSubscriptions = subscriptionsStore.getState();
   originalHistory = historyStore.getState();
 });
 
@@ -85,6 +89,7 @@ beforeEach(() => {
     videoSources: sources,
     danmakuSources: [{ id: "danmaku", name: "测试弹幕源", url: "https://danmaku.test" }],
   });
+  subscriptionsStore.setState({ subscriptions: [] });
   historyStore.setState({ playHistory: [] });
   scrollStore.setState({ entries: {} });
   requests = mock(() => Promise.resolve(new Response(JSON.stringify(fixture), {
@@ -105,6 +110,7 @@ afterEach(async () => {
 
 afterAll(async () => {
   settingsStore.setState(originalSettings);
+  subscriptionsStore.setState(originalSubscriptions);
   historyStore.setState(originalHistory);
   await testWindow.happyDOM.abort();
   if (originalAnimate) Object.defineProperty(testWindow.Element.prototype, "animate", originalAnimate);
@@ -195,6 +201,78 @@ describe("设置表单弹窗防误触", () => {
       });
     }
   }
+});
+
+describe("删除所有视频源", () => {
+  test("sits before restore defaults and clears every source without confirmation", async () => {
+    const confirm = mock(() => true);
+    const originalConfirm = window.confirm;
+    window.confirm = confirm;
+    subscriptionsStore.getState().addSubscription({ url: "https://config.example.test/json" }, { id: "sub_keep" });
+
+    try {
+      await renderRoute(Settings, "/settings");
+      const clearButton = container.querySelector('button[aria-label="删除所有视频源"]');
+      const resetButton = container.querySelector('button[aria-label="恢复默认视频源"]');
+      expect(clearButton.textContent.trim()).toBe("删除所有");
+      expect(clearButton.disabled).toBe(false);
+      expect(clearButton.nextElementSibling).toBe(resetButton);
+      expect(container.querySelectorAll('[aria-label^="删除视频源 "]')).toHaveLength(2);
+
+      await act(async () => clearButton.click());
+
+      expect(confirm).not.toHaveBeenCalled();
+      expect(settingsStore.getState().videoSources).toEqual([]);
+      expect(settingsStore.getState().danmakuSources).toHaveLength(1);
+      expect(subscriptionsStore.getState().subscriptions.map((item) => item.id)).toEqual(["sub_keep"]);
+      expect(container.querySelector('[aria-label="视频源列表"]')).toBeNull();
+      expect(container.textContent).toContain("还没有视频源");
+      expect(container.textContent).toContain("已启用：视频 0 · 弹幕 0");
+      expect(container.querySelector('[role="status"]').textContent).toContain("已删除全部 2 个视频源");
+      expect(clearButton.disabled).toBe(true);
+    } finally {
+      window.confirm = originalConfirm;
+    }
+  });
+
+  test("clears an active search so the full empty state is visible", async () => {
+    await renderRoute(Settings, "/settings");
+    const search = container.querySelector("#settings-video-search");
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    await act(async () => {
+      setter.call(search, "Source One");
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(container.querySelectorAll('[aria-label^="删除视频源 "]')).toHaveLength(1);
+
+    await act(async () => container.querySelector('button[aria-label="删除所有视频源"]').click());
+
+    expect(search.value).toBe("");
+    expect(container.textContent).toContain("还没有视频源");
+    expect(container.textContent).not.toContain("没有匹配的视频源");
+  });
+
+  test("shows a friendly error and keeps the success message hidden when deletion fails", async () => {
+    const clear = settingsStore.getState().clearAllVideoSources;
+    settingsStore.setState({
+      clearAllVideoSources: () => {
+        throw new Error("localStorage quota exceeded");
+      },
+    });
+
+    try {
+      await renderRoute(Settings, "/settings");
+      await act(async () => container.querySelector('button[aria-label="删除所有视频源"]').click());
+      const alert = container.querySelector('[role="alert"]');
+      expect(alert).not.toBeNull();
+      expect(alert.textContent).toContain("删除失败，未能清空全部视频源，请稍后重试");
+      expect(alert.textContent).not.toContain("localStorage quota exceeded");
+      expect(container.textContent).not.toContain("已删除全部");
+      expect(settingsStore.getState().videoSources).toHaveLength(2);
+    } finally {
+      await act(async () => settingsStore.setState({ clearAllVideoSources: clear }));
+    }
+  });
 });
 
 describe("real React Activity route retention", () => {

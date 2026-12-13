@@ -125,6 +125,7 @@ export default function Settings() {
     addSource,
     updateSource,
     removeSource,
+    clearAllVideoSources,
     moveSource,
     resetToDefaults,
     exportSettings,
@@ -143,6 +144,7 @@ export default function Settings() {
   const [editingSource, setEditingSource] = useState(null);
   const [searchVideo, setSearchVideo] = useState("");
   const [searchDanmaku, setSearchDanmaku] = useState("");
+  const [videoNotice, setVideoNotice] = useState(null);
 
   // Form state for video sources
   const [videoForm, setVideoForm] = useState({
@@ -223,6 +225,16 @@ export default function Settings() {
   const handleDelete = (id, type) => {
     if (window.confirm("确定要删除这个源吗？")) {
       removeSource(id, type);
+    }
+  };
+
+  const handleClearAllVideoSources = () => {
+    try {
+      const count = clearAllVideoSources();
+      setSearchVideo("");
+      setVideoNotice({ type: "success", text: count > 0 ? `已删除全部 ${count} 个视频源。` : "当前没有可删除的视频源。" });
+    } catch {
+      setVideoNotice({ type: "error", text: "删除失败，未能清空全部视频源，请稍后重试。" });
     }
   };
 
@@ -336,6 +348,15 @@ export default function Settings() {
                 <p className="mt-1 hidden text-xs text-muted sm:block">调整来源顺序与启用状态。</p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearAllVideoSources}
+                  disabled={!Array.isArray(videoSources) || videoSources.length === 0}
+                  className="ui-button enabled:hover:border-danger-border enabled:hover:bg-danger-soft enabled:hover:text-danger"
+                  aria-label="删除所有视频源"
+                >
+                  删除所有
+                </button>
                 <button type="button" onClick={() => handleReset("video")} className="ui-button" aria-label="恢复默认视频源">
                   恢复默认
                 </button>
@@ -345,6 +366,16 @@ export default function Settings() {
                 </button>
               </div>
             </div>
+            {videoNotice && (
+              <p
+                role={videoNotice.type === "error" ? "alert" : "status"}
+                aria-live={videoNotice.type === "error" ? "assertive" : "polite"}
+                aria-atomic="true"
+                className={`mt-3 rounded-lg px-3 py-2 text-xs leading-5 ${videoNotice.type === "error" ? "bg-danger-soft text-danger" : "bg-primary-soft text-primary-dark"}`}
+              >
+                {videoNotice.text}
+              </p>
+            )}
             <div className="relative mb-2 mt-3">
               <label htmlFor="settings-video-search" className="sr-only">按名称或 URL 搜索视频源</label>
               <MaterialSymbolsSearchRounded aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />

@@ -87,6 +87,27 @@ export const useSettingsStore = create(
 
       setVideoSources: (videoSources) => set({videoSources}),
 
+      clearAllVideoSources: () => {
+        const previousSources = get().videoSources;
+        if (!Array.isArray(previousSources)) {
+          throw new TypeError("视频源数据格式异常");
+        }
+        if (previousSources.length === 0) return 0;
+
+        try {
+          set({videoSources: []});
+          useSubscriptionsStore.getState().invalidateChecksForSourceChanges();
+          return previousSources.length;
+        } catch (error) {
+          try {
+            set({videoSources: previousSources});
+          } catch {
+            // Keep the original failure and show a generic message in the UI.
+          }
+          throw error;
+        }
+      },
+
       moveSource: (id, direction, type) =>
         set((state) => {
           const key = type === "video" ? "videoSources" : "danmakuSources";

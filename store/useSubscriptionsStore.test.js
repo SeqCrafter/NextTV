@@ -157,4 +157,69 @@ describe("settings import/export integration", () => {
     expect(subscription.fingerprint).toBeNull();
     expect(subscription.sourceCount).toBe(0);
   });
+
+  test("clearing all video sources preserves subscriptions, danmaku and the remote baseline", () => {
+    useSubscriptionsStore.getState().addSubscription({ url: "https://one.example/config" }, { id: "sub_1" });
+    useSubscriptionsStore.getState().beginCheck("sub_1", { startedAt: 2000 });
+    useSubscriptionsStore.getState().completeCheck("sub_1", {
+      config: { sources: [{ name: "One", url: "https://one.example/api" }] },
+      fingerprint: "abc",
+      result: "created",
+      checkedAt: 3000,
+    });
+    const before = useSubscriptionsStore.getState().subscriptions[0];
+    useSubscriptionsStore.setState((state) => ({
+      subscriptions: state.subscriptions.map((subscription) => ({ ...subscription, checking: true })),
+    }));
+    const danmakuSources = [{ id: "danmaku", name: "Danmaku", url: "https://danmaku.example/api", enabled: true }];
+    useSettingsStore.setState({
+      videoSources: [
+        { id: "one", name: "One", url: "https://one.example/api", enabled: true },
+        { id: "two", name: "Two", url: "https://two.example/api", enabled: false },
+      ],
+      danmakuSources,
+    });
+
+    expect(useSettingsStore.getState().clearAllVideoSources()).toBe(2);
+
+    const after = useSubscriptionsStore.getState().subscriptions[0];
+    expect(useSettingsStore.getState().videoSources).toEqual([]);
+    expect(useSettingsStore.getState().danmakuSources).toEqual(danmakuSources);
+    expect(useSubscriptionsStore.getState().subscriptions).toHaveLength(1);
+    expect(after.id).toBe(before.id);
+    expect(after.url).toBe(before.url);
+    expect(after.snapshot).toEqual(before.snapshot);
+    expect(after.fingerprint).toBe("abc");
+    expect(after.sourceCount).toBe(1);
+    expect(after.revision).toBe(before.revision + 1);
+    expect(after.generation).not.toBe(before.generation);
+    expect(after.checking).toBe(false);
+    expect(useSettingsStore.getState().clearAllVideoSources()).toBe(0);
+  });
+
+  test("restores video sources if subscription invalidation fails", () => {
+    const subscriptionsStore = useSubscriptionsStore.getState();
+    const invalidate = subscriptionsStore.invalidateChecksForSourceChanges;
+    const videoSources = [{ id: "one", name: "One", url: "https://one.example/api", enabled: true }];
+    useSettingsStore.setState({ videoSources });
+    useSubscriptionsStore.setState({
+      invalidateChecksForSourceChanges: () => {
+        throw new Error("storage unavailable");
+      },
+    });
+
+    try {
+      expect(() => useSettingsStore.getState().clearAllVideoSources()).toThrow("storage unavailable");
+      expect(useSettingsStore.getState().videoSources).toEqual(videoSources);
+    } finally {
+      useSubscriptionsStore.setState({ invalidateChecksForSourceChanges: invalidate });
+    }
+  });
+
+  test("rejects malformed video source state without replacing it", () => {
+    useSettingsStore.setState({ videoSources: null });
+    expect(() => useSettingsStore.getState().clearAllVideoSources()).toThrow("数据格式异常");
+    expect(useSettingsStore.getState().videoSources).toBeNull();
+    useSettingsStore.setState({ videoSources: [] });
+  });
 });

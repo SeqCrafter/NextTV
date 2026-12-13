@@ -287,6 +287,20 @@ export const useSubscriptionsStore = create(
         return true;
       },
 
+      // Preserve the remote baseline after manual source edits so an unchanged
+      // check cannot import deleted sources again. The new generation discards
+      // any check that was in flight while the source list was cleared.
+      invalidateChecksForSourceChanges: () => {
+        set((state) => ({
+          subscriptions: state.subscriptions.map((subscription) => ({
+            ...subscription,
+            revision: subscription.revision + 1,
+            generation: createGeneration(),
+            checking: false,
+          })),
+        }));
+      },
+
       clearAppliedSnapshots: () => {
         set((state) => ({
           subscriptions: state.subscriptions.map((subscription) => ({
